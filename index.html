@@ -516,6 +516,8 @@ svg.ch{filter:drop-shadow(0 8px 14px rgba(0,0,0,.15))}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://serbaniulian-cmd.github.io/hub/hub-auth.js"></script>
 <script>
 // Pune aici configurarea din noul proiect Firebase (Project settings > Your apps > Web).
 const FIREBASE_CONFIG = {
@@ -551,7 +553,7 @@ function load() {
     firebase.initializeApp(FIREBASE_CONFIG);
     ref = firebase.firestore().collection("bursa").doc("date");
     $("main").innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
-    ref.onSnapshot(s => {
+    const go = () => ref.onSnapshot(s => {
       if (s.exists) state = Object.assign({ tr: [], dv: [], wl: [], px: {}, tg: {}, al: {}, hp: {} }, s.data());
       else {
         try {
@@ -566,6 +568,7 @@ function load() {
       setStatus("Eroare de sincronizare (" + (e && e.code ? e.code : "necunoscută") + "): datele se păstrează doar pe acest dispozitiv");
       render();
     });
+    if (window.HubAuth && firebase.auth) HubAuth.gate(firebase.auth(), go, "Bursa"); else go();
   } else {
     try { state = Object.assign(state, JSON.parse(localStorage.getItem("bursa") || "{}")); } catch (e) {}
     setStatus("Firebase nu este configurat: datele rămân doar pe acest dispozitiv");
