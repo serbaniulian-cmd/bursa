@@ -551,6 +551,7 @@ const setStatus = t => { $("st").textContent = t; };
 function load() {
   if (useFb) {
     firebase.initializeApp(FIREBASE_CONFIG);
+    firebase.firestore().enablePersistence({ synchronizeTabs: true }).catch(() => {});
     ref = firebase.firestore().collection("bursa").doc("date");
     $("main").innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
     const go = () => ref.onSnapshot(s => {
@@ -558,7 +559,7 @@ function load() {
       else {
         try {
           const l = JSON.parse(localStorage.getItem("bursa") || "null");
-          if (l && l.tr && l.tr.length) { state = Object.assign(state, l); ref.set(state); }
+          if (l && l.tr && l.tr.length) { state = Object.assign(state, l); if (!s.metadata.fromCache) ref.set(state); }
         } catch (x) {}
       }
       setStatus("Sincronizat între telefon și PC");
